@@ -42,9 +42,14 @@ class Rocket(Unit):
             return [UnitDestroyedEvent(self, self.source, self.target)]
         
         if self.friendly_check:
-            # check if friendly aircraft has been hit
-            friendly_id = 1 if self.source.id == 2 else 2
-            if sim.unit_exists(friendly_id):
+            # Aircraft IDs are assigned to the agent team first, then the opponent team.
+            if self.source.id <= sim.num_units:
+                team_ids = range(1, sim.num_units + 1)
+            else:
+                team_ids = range(sim.num_units + 1, sim.num_units + sim.num_opp_units + 1)
+            for friendly_id in team_ids:
+                if friendly_id == self.source.id or not sim.unit_exists(friendly_id):
+                    continue
                 friendly_unit = sim.get_unit(friendly_id)
                 if units_distance_km(self, friendly_unit) < 1:
                     sim.remove_unit(self.id)
